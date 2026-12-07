@@ -1,0 +1,427 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <meta name="description" content="Personal portfolio of Faturahman Alfareza (alfareza.my.id) — currently under construction.">
+  <title>Faturahman Alfareza — Portfolio</title>
+  <style>
+    :root {
+      color-scheme: dark;
+      --color-bg: #0b1120;
+      --color-scrim: rgba(8, 12, 20, 0.54);
+      --color-surface: rgba(12, 18, 30, 0.58);
+      --color-surface-hover: rgba(20, 30, 48, 0.78);
+      --color-fg: #f1f5f9;
+      --color-fg-muted: #cbd5e1;
+      --color-border: rgba(241, 245, 249, 0.18);
+      --color-border-strong: rgba(241, 245, 249, 0.42);
+      --color-focus-ring: #93c5fd;
+      --color-status: #34d399;
+      --color-gitlab: #fc6d26;
+    }
+
+    * {
+      box-sizing: border-box;
+      margin: 0;
+      padding: 0;
+    }
+
+    body {
+      min-height: 100svh;
+      display: grid;
+      place-items: center;
+      padding: 24px;
+      background: var(--color-bg);
+      color: var(--color-fg);
+      font-family: ui-sans-serif, system-ui, -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Helvetica, Arial, sans-serif;
+      font-size: 16px;
+      line-height: 1.6;
+      overflow: hidden;
+      position: relative;
+    }
+
+    /* Full-bleed Indonesian landscape photo (Mount Bromo, East Java) */
+    .bg-photo {
+      position: fixed;
+      inset: -24px;
+      background-color: var(--color-bg);
+      background-image: url("https://commons.wikimedia.org/wiki/Special:FilePath/Mount_Bromo_East_Java.jpg?width=1920");
+      background-size: cover;
+      background-position: center;
+      transform: translate3d(0, 0, 0) scale(1.04);
+      will-change: transform;
+      z-index: 0;
+    }
+
+    /* Flat dark scrim for WCAG AA text readability (no gradient) */
+    .bg-scrim {
+      position: fixed;
+      inset: 0;
+      background: var(--color-scrim);
+      pointer-events: none;
+      z-index: 1;
+    }
+
+    /* Mouse-following soft light + crisp trailing ring */
+    .cursor-glow,
+    .cursor-ring {
+      position: fixed;
+      top: 0;
+      left: 0;
+      border-radius: 50%;
+      pointer-events: none;
+      opacity: 0;
+      will-change: transform, opacity;
+      transition: opacity 240ms ease-out;
+    }
+
+    .cursor-glow {
+      width: 280px;
+      height: 280px;
+      margin: -140px 0 0 -140px;
+      background: rgba(255, 255, 255, 0.09);
+      filter: blur(56px);
+      z-index: 2;
+    }
+
+    .cursor-ring {
+      width: 36px;
+      height: 36px;
+      margin: -18px 0 0 -18px;
+      border: 1.5px solid rgba(241, 245, 249, 0.65);
+      background: rgba(255, 255, 255, 0.05);
+      backdrop-filter: blur(2px);
+      z-index: 10;
+      transition: opacity 240ms ease-out,
+                  width 180ms cubic-bezier(0.2, 0, 0, 1),
+                  height 180ms cubic-bezier(0.2, 0, 0, 1),
+                  margin 180ms cubic-bezier(0.2, 0, 0, 1),
+                  border-color 180ms ease-out,
+                  background-color 180ms ease-out;
+    }
+
+    .cursor-glow.is-active,
+    .cursor-ring.is-active {
+      opacity: 1;
+    }
+
+    .cursor-ring.is-hovering {
+      width: 52px;
+      height: 52px;
+      margin: -26px 0 0 -26px;
+      border-color: rgba(255, 255, 255, 0.92);
+      background: rgba(255, 255, 255, 0.12);
+    }
+
+    main {
+      position: relative;
+      z-index: 3;
+      text-align: center;
+      max-width: 32rem;
+      width: 100%;
+      padding: 40px 32px;
+      border-radius: 24px;
+      border: 1px solid var(--color-border);
+      background: var(--color-surface);
+      backdrop-filter: blur(14px);
+    }
+
+    .badge {
+      display: inline-flex;
+      align-items: center;
+      gap: 8px;
+      padding: 6px 14px;
+      border-radius: 999px;
+      border: 1px solid var(--color-border);
+      background: rgba(255, 255, 255, 0.06);
+      font-size: 0.8125rem;
+      font-weight: 500;
+      letter-spacing: 0.03em;
+      color: var(--color-fg-muted);
+      opacity: 0;
+      animation: fade-up 400ms cubic-bezier(0.2, 0, 0, 1) forwards;
+    }
+
+    .dot {
+      width: 8px;
+      height: 8px;
+      border-radius: 50%;
+      background: var(--color-status);
+      animation: pulse 2.4s ease-in-out infinite;
+    }
+
+    .domain {
+      margin-top: 24px;
+      font-size: 0.875rem;
+      font-weight: 600;
+      letter-spacing: 0.08em;
+      text-transform: uppercase;
+      color: var(--color-fg-muted);
+      opacity: 0;
+      animation: fade-up 400ms cubic-bezier(0.2, 0, 0, 1) 80ms forwards;
+    }
+
+    h1 {
+      margin-top: 8px;
+      font-size: clamp(1.875rem, 5vw, 2.75rem);
+      font-weight: 700;
+      letter-spacing: -0.025em;
+      line-height: 1.15;
+      text-wrap: balance;
+      opacity: 0;
+      animation: fade-up 400ms cubic-bezier(0.2, 0, 0, 1) 140ms forwards;
+    }
+
+    p {
+      margin: 16px auto 0;
+      max-width: 42ch;
+      color: var(--color-fg-muted);
+      font-size: 1rem;
+      line-height: 1.6;
+      opacity: 0;
+      animation: fade-up 400ms cubic-bezier(0.2, 0, 0, 1) 200ms forwards;
+    }
+
+    .links {
+      margin-top: 32px;
+      display: flex;
+      justify-content: center;
+      gap: 16px;
+      opacity: 0;
+      animation: fade-up 400ms cubic-bezier(0.2, 0, 0, 1) 260ms forwards;
+    }
+
+    .icon-link {
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      width: 56px;
+      height: 56px;
+      border-radius: 16px;
+      border: 1px solid var(--color-border);
+      background: rgba(255, 255, 255, 0.06);
+      color: var(--color-fg);
+      text-decoration: none;
+      will-change: transform;
+      transform: translate3d(var(--tx, 0px), var(--ty, 0px), 0);
+      transition: transform 180ms cubic-bezier(0.2, 0, 0, 1),
+                  background-color 180ms ease-out,
+                  border-color 180ms ease-out,
+                  color 180ms ease-out;
+    }
+
+    .icon-link svg {
+      width: 24px;
+      height: 24px;
+      fill: currentColor;
+      transition: transform 180ms cubic-bezier(0.2, 0, 0, 1);
+    }
+
+    @media (hover: hover) {
+      .icon-link:hover {
+        background: var(--color-surface-hover);
+        border-color: var(--color-border-strong);
+      }
+
+      .icon-link:hover svg {
+        transform: scale(1.08);
+      }
+
+      .icon-link.gitlab:hover {
+        color: var(--color-gitlab);
+        border-color: rgba(252, 109, 38, 0.55);
+      }
+    }
+
+    .icon-link:focus-visible,
+    .credit a:focus-visible {
+      outline: 2px solid var(--color-focus-ring);
+      outline-offset: 3px;
+    }
+
+    .icon-link:active {
+      transform: translate3d(var(--tx, 0px), var(--ty, 0px), 0) scale(0.96);
+    }
+
+    .credit {
+      position: fixed;
+      bottom: 16px;
+      right: 20px;
+      z-index: 3;
+      font-size: 0.75rem;
+      color: rgba(241, 245, 249, 0.72);
+    }
+
+    .credit a {
+      color: inherit;
+      text-decoration: underline;
+      text-underline-offset: 2px;
+    }
+
+    @keyframes fade-up {
+      from {
+        opacity: 0;
+        transform: translate3d(0, 12px, 0);
+      }
+      to {
+        opacity: 1;
+        transform: translate3d(0, 0, 0);
+      }
+    }
+
+    @keyframes pulse {
+      0%, 100% {
+        opacity: 1;
+        transform: scale(1);
+      }
+      50% {
+        opacity: 0.4;
+        transform: scale(0.82);
+      }
+    }
+
+    @media (prefers-reduced-motion: reduce) {
+      *, *::before, *::after {
+        animation-duration: 0.01ms !important;
+        animation-iteration-count: 1 !important;
+        transition-duration: 0.01ms !important;
+      }
+      .cursor-glow,
+      .cursor-ring {
+        display: none;
+      }
+    }
+  </style>
+</head>
+<body>
+  <div class="bg-photo" aria-hidden="true"></div>
+  <div class="bg-scrim" aria-hidden="true"></div>
+  <div class="cursor-glow" aria-hidden="true"></div>
+  <div class="cursor-ring" aria-hidden="true"></div>
+
+  <main>
+    <div class="badge">
+      <span class="dot" aria-hidden="true"></span>
+      Portfolio in progress
+    </div>
+
+    <div class="domain">alfareza.my.id</div>
+    <h1>Faturahman Alfareza</h1>
+    <p>
+      My personal portfolio is currently being built. In the meantime, feel free
+      to explore my work on GitHub or GitLab.
+    </p>
+
+    <nav class="links" aria-label="Social profiles">
+      <a
+        class="icon-link github"
+        href="https://github.com/alfa-reza"
+        target="_blank"
+        rel="noopener noreferrer"
+        aria-label="GitHub profile (alfa-reza)"
+        title="GitHub — alfa-reza"
+      >
+        <svg viewBox="0 0 24 24" aria-hidden="true">
+          <path d="M12 .297c-6.63 0-12 5.373-12 12 0 5.303 3.438 9.8 8.205 11.385.6.113.82-.258.82-.577 0-.285-.01-1.04-.015-2.04-3.338.724-4.042-1.61-4.042-1.61C4.422 18.07 3.633 17.7 3.633 17.7c-1.087-.744.084-.729.084-.729 1.205.084 1.838 1.236 1.838 1.236 1.07 1.835 2.809 1.305 3.495.998.108-.776.417-1.305.76-1.605-2.665-.3-5.466-1.332-5.466-5.93 0-1.31.465-2.38 1.235-3.22-.135-.303-.54-1.523.105-3.176 0 0 1.005-.322 3.3 1.23.96-.267 1.98-.399 3-.405 1.02.006 2.04.138 3 .405 2.28-1.552 3.285-1.23 3.285-1.23.645 1.653.24 2.873.12 3.176.765.84 1.23 1.91 1.23 3.22 0 4.61-2.805 5.625-5.475 5.92.42.36.81 1.096.81 2.22 0 1.606-.015 2.896-.015 3.286 0 .315.21.69.825.57C20.565 22.092 24 17.592 24 12.297c0-6.627-5.373-12-12-12"/>
+        </svg>
+      </a>
+
+      <a
+        class="icon-link gitlab"
+        href="https://gitlab.com/alfa-reza"
+        target="_blank"
+        rel="noopener noreferrer"
+        aria-label="GitLab profile (alfa-reza)"
+        title="GitLab — alfa-reza"
+      >
+        <svg viewBox="0 0 24 24" aria-hidden="true">
+          <path d="M23.955 13.587l-1.342-4.135-2.664-8.189a.455.455 0 0 0-.867 0L16.418 9.45H7.582L4.918 1.263a.455.455 0 0 0-.867 0L1.386 9.45.044 13.587a.924.924 0 0 0 .331 1.023L12 23.054l11.625-8.443a.92.92 0 0 0 .33-1.024"/>
+        </svg>
+      </a>
+    </nav>
+  </main>
+
+  <footer class="credit">
+    Mount Bromo, East Java · Photo by
+    <a href="https://commons.wikimedia.org/wiki/File:Mount_Bromo_East_Java.jpg" target="_blank" rel="noopener noreferrer">Trizul</a>
+    (CC BY-SA 4.0)
+  </footer>
+
+  <script>
+    if (
+      window.matchMedia("(pointer: fine)").matches &&
+      !window.matchMedia("(prefers-reduced-motion: reduce)").matches
+    ) {
+      const bg = document.querySelector(".bg-photo");
+      const glow = document.querySelector(".cursor-glow");
+      const ring = document.querySelector(".cursor-ring");
+
+      let targetX = window.innerWidth / 2;
+      let targetY = window.innerHeight / 2;
+      let ringX = targetX;
+      let ringY = targetY;
+      let bgX = 0;
+      let bgY = 0;
+      let rafId = 0;
+
+      const render = () => {
+        ringX += (targetX - ringX) * 0.16;
+        ringY += (targetY - ringY) * 0.16;
+
+        // Parallax offset: ±16px opposite pointer position
+        const desiredBgX = (0.5 - targetX / window.innerWidth) * 32;
+        const desiredBgY = (0.5 - targetY / window.innerHeight) * 32;
+        bgX += (desiredBgX - bgX) * 0.08;
+        bgY += (desiredBgY - bgY) * 0.08;
+
+        const cursorTransform = `translate3d(${ringX.toFixed(1)}px, ${ringY.toFixed(1)}px, 0)`;
+        ring.style.transform = cursorTransform;
+        glow.style.transform = cursorTransform;
+        bg.style.transform = `translate3d(${bgX.toFixed(1)}px, ${bgY.toFixed(1)}px, 0) scale(1.04)`;
+
+        const settled =
+          Math.abs(targetX - ringX) < 0.2 &&
+          Math.abs(targetY - ringY) < 0.2 &&
+          Math.abs(desiredBgX - bgX) < 0.1 &&
+          Math.abs(desiredBgY - bgY) < 0.1;
+
+        rafId = settled ? 0 : requestAnimationFrame(render);
+      };
+
+      window.addEventListener("pointermove", (e) => {
+        targetX = e.clientX;
+        targetY = e.clientY;
+        glow.classList.add("is-active");
+        ring.classList.add("is-active");
+        if (!rafId) rafId = requestAnimationFrame(render);
+      }, { passive: true });
+
+      document.documentElement.addEventListener("pointerleave", () => {
+        glow.classList.remove("is-active");
+        ring.classList.remove("is-active");
+      });
+
+      document.querySelectorAll("a").forEach((el) => {
+        el.addEventListener("pointerenter", () => ring.classList.add("is-hovering"));
+        el.addEventListener("pointerleave", () => ring.classList.remove("is-hovering"));
+      });
+
+      document.querySelectorAll(".icon-link").forEach((el) => {
+        el.addEventListener("pointermove", (e) => {
+          const rect = el.getBoundingClientRect();
+          const dx = ((e.clientX - rect.left) / rect.width - 0.5) * 10;
+          const dy = ((e.clientY - rect.top) / rect.height - 0.5) * 10;
+          el.style.setProperty("--tx", `${dx.toFixed(1)}px`);
+          el.style.setProperty("--ty", `${(dy - 3).toFixed(1)}px`);
+        }, { passive: true });
+
+        el.addEventListener("pointerleave", () => {
+          el.style.removeProperty("--tx");
+          el.style.removeProperty("--ty");
+        });
+      });
+    }
+  </script>
+</body>
+</html>
